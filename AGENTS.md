@@ -2,36 +2,57 @@
 
 ## Cursor Cloud specific instructions
 
-This is **FireBreak Pro**, a project estimation web application with the **Precision Strata** estimation shell. Built on Create React App + Netlify Lambda.
+This is **FireBreak Pro** (Precision Strata), a project estimation platform. The actual codebase lives in `artifacts/firebreak-pro/`.
 
 ### Brand Rules
 
 - Application name: **FireBreak Pro**
-- Estimation shell name: **Precision Strata**
+- Estimation engine name: **Precision Strata**
 - Terminology: always use **Standard Cut** for professional outputs. "Dog Ear" is forbidden.
-- Color theme: **Fire-Red** (#FF3C00) primary, **Obsidian Black** (#0B0B0B) background. High-contrast industrial aesthetic.
-- The 10% Waste Rule must be applied to all material cost estimates (add 10% overage buffer).
+- Color theme: **Fire-Red** (#FF3C00) primary, **Obsidian Black** (#0B0B0B) background.
+- The **10% Waste Rule** (`total × 1.10`) must be applied to all material cost calculations.
+
+### Project Structure
+
+```
+artifacts/firebreak-pro/
+├── package.json              # pnpm monorepo root
+├── pnpm-workspace.yaml
+├── api-server/
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── src/
+│       ├── index.ts          # Express entry point (port 3001)
+│       ├── lib/
+│       │   ├── constants.ts  # Brand, rate, and waste-rule constants
+│       │   ├── types.ts      # TypeScript interfaces
+│       │   ├── estimator.ts  # Precision Strata estimation engine
+│       │   └── estimator.test.ts
+│       └── routes/
+│           └── estimate.ts   # POST /api/estimate, GET /api/health
+└── src/
+    └── theme/
+        └── colors.css        # Fire-Red + Obsidian Black CSS variables
+```
+
+### Key commands (run from `artifacts/firebreak-pro/api-server/`)
+
+| Task | Command |
+|------|---------|
+| Install deps | `pnpm install` |
+| Dev server | `pnpm dev` (port 3001) |
+| Build | `pnpm build` |
+| Test | `pnpm test` |
+| Lint | `pnpm lint` |
 
 ### Environment
 
 - **Node.js**: Available via `source /home/ubuntu/.nvm/nvm.sh` (v22.x LTS)
-- **Package manager**: Yarn (`yarn install` to refresh deps)
-- **Critical**: Set `export NODE_OPTIONS=--openssl-legacy-provider` before running build or dev server commands. The older webpack version in `react-scripts@3` and `netlify-lambda` uses MD4 hashing which requires this flag with Node 17+.
-
-### Key commands
-
-| Task | Command |
-|------|---------|
-| Install deps | `yarn install` |
-| Dev server (React) | `NODE_OPTIONS=--openssl-legacy-provider yarn start` (port 3000) |
-| Lambda dev server | `NODE_OPTIONS=--openssl-legacy-provider yarn start:lambda` (port 9000) |
-| Build | `NODE_OPTIONS=--openssl-legacy-provider yarn build` |
-| Test | `CI=true yarn test` |
-| Lint | `npx eslint src/` |
+- **Package manager**: pnpm (install via `npm i -g pnpm` if not present)
+- The root `package.json` / `yarn.lock` at `/workspace` is the legacy CRA placeholder scaffold — not the active codebase.
 
 ### Notes
 
-- The actual product lives in `public/index.html` (standalone vanilla JS SPA), not the React boilerplate in `src/App.js`.
-- The paywall can be bypassed for testing by clicking the "Review App" toggle in the header.
-- Lambda functions are in `src/lambda/` and are served at `http://localhost:9000/.netlify/functions/<name>`.
-- No database or Docker is required. The app is entirely client-side.
+- The estimation engine is at `artifacts/firebreak-pro/api-server/src/lib/estimator.ts`.
+- Theme CSS is at `artifacts/firebreak-pro/src/theme/colors.css`.
+- `public/index.html` has been removed (it was the obsolete placeholder).
